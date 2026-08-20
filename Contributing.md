@@ -8,10 +8,15 @@ Nothing here assumes a Go toolchain or a Node install on the host, and a change 
 makes the project harder to pick up.
 
 ```bash
-docker compose run --rm api-test           # Go tests
-docker compose exec web npm test           # frontend tests
-docker compose exec web npx tsc --noEmit   # typecheck: next dev does NOT do this
+docker compose run --rm api-test               # Go tests
+docker compose run --rm web-test               # frontend tests
+docker compose run --rm web-test npx tsc --noEmit   # typecheck: next dev does NOT do this
 ```
+
+Both test runners sit behind the `test` profile, so `docker compose up` does not start them and
+neither needs the dev server running. They use the node_modules and module cache baked into their
+images rather than anything on your machine, which is the point: a broken native binding in a host
+`node_modules` cannot stop you running the suite.
 
 ## Where things live
 
@@ -41,8 +46,10 @@ mostly untranslated English, so a missing key fails rather than silently falling
 ## House style
 
 The logic worth testing goes in `lib/` as plain functions, tested without React, and the page
-wires it up. The timing rules for playing in time, the drill ranges for weak spots and the course
-date arithmetic are all built this way; it is why they can be read at all.
+wires it up. The timing rules for playing in time, the drill ranges for weak spots, the course
+date arithmetic and the breath analysis are all built this way; it is why they can be read at all.
+`lib/breath.ts` is the clearest current example: it judges how well a note was supported, and its
+sixteen tests run by handing it lists of numbers, with no browser and no saxophone anywhere near.
 
 Comments explain **why**, not what. Several of them exist because the obvious version was tried
 first and was wrong.
